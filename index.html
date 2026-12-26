@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>IG 連圖切割器</title>
+<meta name="description" content="一張照片切成好幾張，發 IG 輪播往右滑就接成一整幅">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f20);--ink:light-dark(#102425,#eef6f4);--soft:light-dark(#4b6162,#a9c0be);--line:light-dark(#b9c9c8,#3a5556);--stage:#0f4244;--hot:#ff7a59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.w{max-width:1080px;margin:auto;padding:0 max(4vw,16px)}
+header.w{padding-block:28px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.1;font-weight:800;margin:0}
+h2{font-size:24px;line-height:1.25;margin:0 0 6px}
+p{margin:0}.soft{color:var(--soft)}
+button,.pick{font-family:inherit;font-size:16px;font-weight:500;line-height:1.3;min-height:48px;padding:12px 20px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.pick,.main{background:var(--hot);border-color:var(--hot);color:#231007}
+:focus-visible,.pick:focus-within{outline:3px solid light-dark(#0f4244,#fff);outline-offset:2px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+#band{background:var(--stage);color:#fff}
+#band :focus-visible{outline-color:#fff}
+#stage{display:block;width:100%;touch-action:none;cursor:grab}#stage:active{cursor:grabbing}
+.bar{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;padding-block:4px 22px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+legend{padding:0;margin-bottom:4px}
+fieldset label{position:relative;cursor:pointer}
+fieldset input{position:absolute;opacity:0}
+fieldset span{display:flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid #6d9493;border-radius:8px}
+#ns span{flex-direction:column;justify-content:center;line-height:1.25;padding:6px 13px}#ns small{font-size:13px}
+fieldset input:checked+span{background:#fff;color:#0f4244;border-color:#fff;font-weight:500}
+fieldset input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.zoom{flex:1 1 220px}.zoom input{display:block;width:100%;height:44px;accent-color:var(--hot)}
+#note{padding-bottom:22px}
+.w.out{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:36px;padding-block:36px 56px;align-items:start}
+.phone{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.phone>div:first-child{padding:12px 14px;display:flex;justify-content:space-between}
+#car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#car::-webkit-scrollbar{display:none}
+#car img{flex:0 0 100%;width:100%;display:block;scroll-snap-align:start;background:var(--stage)}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:8px}
+.dots{display:flex;gap:7px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--hot)}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+ol{padding-left:1.3em;margin:20px 0 0}li{margin:5px 0}
+@media(max-width:700px){.w.out{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="w"><div><h1>IG 連圖切割器</h1><p class="soft">一張照片切成好幾張，往右滑就接成一整幅</p></div>
+<label class="pick">選擇照片<input type="file" id="file" accept="image/*"></label></header>
+<section id="band"><canvas id="stage" tabindex="0" role="img" aria-label="裁切範圍，可拖曳移動照片，也可用方向鍵移動"></canvas>
+<div class="w"><div class="bar"><fieldset><legend>模式（每一張的比例）</legend>
+<label><input type="radio" name="r" id="r45" value="4:5" checked><span>4:5 直式</span></label><label><input type="radio" name="r" id="r32" value="3:2"><span>3:2 橫式</span></label></fieldset>
+<fieldset id="ns"><legend>切成幾張（下方是保留原圖的比例）</legend></fieldset>
+<label class="zoom">放大<input type="range" id="zoom" min="1" max="4" step="0.01" value="1"></label></div>
+<p id="note" role="status"></p></div></section>
+<section class="w out"><div class="phone"><div><span>滑動預覽</span><span id="count">1/3</span></div>
+<div id="car" tabindex="0" aria-label="連圖預覽，可左右滑動"></div>
+<div class="nav"><button id="prev">上一張</button><div class="dots"></div><button id="next">下一張</button></div></div>
+<div><h2>下載圖片</h2><p class="soft" id="size"></p>
+<div class="dl" id="dl"></div>
+<p id="msg" class="soft" role="status">也可以在預覽圖上長按（電腦按右鍵）儲存。</p>
+<ol><li>全部存好後，在 IG 新增貼文並選取多張。</li><li>依照檔名的編號順序點選。</li><li>看到裁切畫面時，選「原始比例」，不要再縮放。</li></ol>
+<p class="soft" style="margin-top:20px">照片只在你的瀏覽器裡處理，不會上傳。</p></div></section>
+<script>{
+const $=i=>document.getElementById(i),cv=$('stage'),g=cv.getContext('2d');
+let W=3240,N=3,imgs=[],dots=[],dl=null,src,iw,ih,sample=true,z=1,cx=.5,cy=.5,H=1350,F={},blobs=[],timer,name='ig';
+// 範例風景，讓工具一打開就能試
+function demo(){const c=document.createElement('canvas');c.width=3240;c.height=2160;const x=c.getContext('2d');
+ let s=x.createLinearGradient(0,0,0,1500);s.addColorStop(0,'#3d8ea6');s.addColorStop(1,'#ffd9a8');x.fillStyle=s;x.fillRect(0,0,3240,2160);
+ x.fillStyle='#fff3d4';x.beginPath();x.arc(2260,900,130,0,7);x.fill();
+ [['#8fb0ac',1120,190,410],['#568a8a',1290,170,300],['#2b6467',1440,120,230],['#123f43',1620,90,170]].forEach(([col,y,a,l],k)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,2160);for(let i=0;i<=3240;i+=6)x.lineTo(i,y-a*Math.sin(i/l+k*1.9)-a*.5*Math.sin(i/l*2.3+k)-a*.12*Math.sin(i/l*9));x.lineTo(3240,2160);x.fill()});return c}
+function clamp(){const s=Math.max(W/iw,H/ih)*z,hx=W/2/(iw*s),hy=H/2/(ih*s);cx=Math.min(1-hx,Math.max(hx,cx));cy=Math.min(1-hy,Math.max(hy,cy));return s}
+function draw(){const s=clamp(),d=Math.min(devicePixelRatio||1,2),cw=cv.clientWidth,fw=Math.min(cw-32,980,520*W/H),fh=fw*H/W,ch=Math.round(fh+Math.max(90,Math.min(150,cw*.14)));
+ cv.style.height=ch+'px';cv.width=cw*d;cv.height=ch*d;g.setTransform(d,0,0,d,0,0);
+ const k=fw/W,L=(cw-fw)/2,T=(ch-fh)/2;F={k,s};
+ const pic=()=>g.drawImage(src,cw/2-cx*iw*s*k,ch/2-cy*ih*s*k,iw*s*k,ih*s*k);
+ g.fillStyle='#0f4244';g.fillRect(0,0,cw,ch);g.globalAlpha=.32;pic();g.globalAlpha=1;
+ g.save();g.beginPath();g.rect(L,T,fw,fh);g.clip();pic();g.restore();
+ g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(L,T,fw,fh);g.beginPath();for(let i=1;i<N;i++){g.moveTo(L+fw*i/N,T);g.lineTo(L+fw*i/N,T+fh)}g.stroke();
+ g.font='500 15px "Noto Sans TC",sans-serif';g.textAlign='center';g.textBaseline='middle';
+ for(let i=0;i<N;i++){const x=L+fw*(i+.5)/N;g.fillStyle='#ff7a59';g.beginPath();g.arc(x,T+fh,13,0,7);g.fill();g.fillStyle='#231007';g.fillText(i+1,x,T+fh+1)}
+ document.querySelectorAll('#ns small').forEach((e,i)=>{const t=1080*(i+2)/H,q=iw/ih;e.textContent=Math.round(Math.min(t/q,q/t)*100)+'%'});
+ const used=Math.round(W*H/(s*s)/(iw*ih)*100);
+ $('note').textContent=(sample?'目前是範例風景，請選你的照片。':'')+`拖曳照片調整位置，框內會保留原圖的 ${used}%。`+(s>1.6?'照片像素偏少，切出來可能會糊，建議換更大的原圖。':'');
+ blobs=[];clearTimeout(timer);timer=setTimeout(cut,180)}
+function cut(){clearTimeout(timer);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),s=clamp();x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ x.drawImage(src,W/2-cx*iw*s,H/2-cy*ih*s,iw*s,ih*s);const out=[];
+ for(let i=0;i<N;i++){const p=document.createElement('canvas');p.width=1080;p.height=H;p.getContext('2d').drawImage(c,-1080*i,0);const t=atob(p.toDataURL('image/jpeg',.95).split(',')[1]);out.push(new Blob([Uint8Array.from(t,c=>c.charCodeAt(0))],{type:'image/jpeg'}))}
+ blobs=out;imgs.forEach((e,i)=>{if(e.src)URL.revokeObjectURL(e.src);e.src=URL.createObjectURL(out[i])});$('size').textContent=`每張 1080 × ${H} 像素，JPG`}
+function use(o,w,h){src=o;iw=w;ih=h;z=1;cx=cy=.5;$('zoom').value=1;draw()}
+function load(f){if(!f)return;const u=URL.createObjectURL(f),e=new Image();e.onload=()=>{sample=false;name=f.name.replace(/\.[^.]*$/,'').replace(/[^\p{L}\p{N}_-]+/gu,'_')||'ig';use(e,e.naturalWidth,e.naturalHeight)};e.onerror=()=>{URL.revokeObjectURL(u);$('note').textContent='這張照片打不開，請先轉成 JPG 或 PNG 再試一次。'};e.src=u}
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0])});
+function ratio(){N=+document.querySelector('[name=n]:checked').value;W=1080*N;
+ if(imgs.length!==N){imgs.forEach(e=>URL.revokeObjectURL(e.src));const A=[...Array(N).keys()];$('car').innerHTML=A.map(i=>`<img alt="第 ${i+1} 張">`).join('');document.querySelector('.dots').innerHTML='<i></i>'.repeat(N);
+ $('dl').innerHTML=`<button class="main" data-i="all">全部下載（${N} 張）</button>`+A.map(i=>`<button data-i="${i}">第 ${i+1} 張</button>`).join('');
+ $('dl').hidden=!dl;imgs=[...$('car').children];dots=[...document.querySelectorAll('.dots i')];$('car').scrollLeft=0;$('car').onscroll()}
+ const v=document.querySelector('[name=r]:checked').value,[a,b]=v.split(':');H=1080*b/a;draw();try{localStorage.igRatio=v;localStorage.igCount=N}catch{}}
+$('ns').insertAdjacentHTML('beforeend',[2,3,4,5,6].map(n=>`<label><input type="radio" name="n" id="n${n}" value="${n}" ${n===3?'checked':''}><span>${n} 張<small></small></span></label>`).join(''));
+document.querySelectorAll('[name=r],[name=n]').forEach(e=>e.onchange=ratio);
+$('zoom').oninput=e=>{z=+e.target.value;draw()};
+const setZ=v=>{z=Math.min(4,Math.max(1,v));$('zoom').value=z;draw()},move=(dx,dy)=>{cx-=dx/(iw*F.s*F.k);cy-=dy/(ih*F.s*F.k);draw()};
+const P=new Map(),gap=()=>{const[a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY})};
+cv.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n={x:e.clientX,y:e.clientY};if(P.size===2){const a=gap();P.set(e.pointerId,n);if(a)setZ(z*gap()/a)}else{P.set(e.pointerId,n);move(n.x-o.x,n.y-o.y)}};
+cv.onpointerup=cv.onpointercancel=e=>P.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setZ(z*Math.exp(-e.deltaY/200))},{passive:false});
+cv.onkeydown=e=>{const m={ArrowLeft:[10,0],ArrowRight:[-10,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[e.key];if(m){e.preventDefault();move(...m)}};
+const car=$('car'),at=()=>Math.round(car.scrollLeft/car.clientWidth),go=n=>car.scrollTo({left:(at()+n)*car.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+car.onscroll=()=>{const i=at();$('count').textContent=i+1+'/'+N;dots.forEach((d,j)=>d.classList.toggle('on',i===j))};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);car.onkeydown=e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();go(n)}};
+$('dl').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b||!dl)return;if(!blobs.length)cut();const set=blobs,v=b.dataset.i,L=v==='all'?set.map((_,i)=>i):[+v];let ok=0;
+ // 手機用系統分享選單，可以一次存進相簿；其他裝置用一般下載
+ const files=L.map(i=>new File([set[i]],`${name}_${i+1}.jpg`,{type:'image/jpeg'}));
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files})){try{await navigator.share({files});$('msg').textContent='完成。若選了「儲存影像」，圖片會在相簿裡。';return}catch(e){if(e.name==='AbortError'){$('msg').textContent='已取消。';return}}}
+ try{for(const i of L){$('msg').textContent=`正在下載第 ${i+1} 張`;await dl.save({filename:`${name}_${i+1}.jpg`,data:set[i]});ok++}$('msg').textContent=`${ok} 張已送出下載。`}
+ catch{$('msg').textContent=`有 ${L.length-ok} 張沒有下載成功。可以按單張按鈕再試，或在預覽圖上長按（電腦按右鍵）儲存。`}};
+dl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);await new Promise(r=>setTimeout(r,300))}};
+try{const e=[...document.querySelectorAll('[name=r]')].find(e=>e.value===localStorage.igRatio);if(e)e.checked=true;const n=$('n'+localStorage.igCount);if(n)n.checked=true}catch{}
+const d=demo();src=d;iw=d.width;ih=d.height;ratio();
+let last=0;const ro=new ResizeObserver(()=>{if(cv.clientWidth!==last){last=cv.clientWidth;draw()}});ro.observe(cv);
+}</script></body></html>
