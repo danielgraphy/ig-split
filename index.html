@@ -41,6 +41,9 @@ fieldset input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
 #car img{flex:0 0 100%;width:100%;display:block;scroll-snap-align:start;background:var(--stage)}
 .nav{display:flex;justify-content:space-between;align-items:center;padding:8px}
 .dots{display:flex;gap:7px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--hot)}
+#os{margin-top:14px}#os span{border-color:var(--line)}#os input:checked+span{background:var(--stage);color:#fff;border-color:var(--stage)}#os input:focus-visible+span{outline-color:var(--hot)}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;cursor:pointer}.ck input{width:22px;height:22px;flex:none;accent-color:var(--hot)}
+button:disabled{opacity:.45;cursor:wait}
 .dl{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
 ol{padding-left:1.3em;margin:20px 0 0}li{margin:5px 0}
 @media(max-width:700px){.w.out{grid-template-columns:minmax(0,1fr)}}
@@ -57,13 +60,15 @@ ol{padding-left:1.3em;margin:20px 0 0}li{margin:5px 0}
 <div id="car" tabindex="0" aria-label="連圖預覽，可左右滑動"></div>
 <div class="nav"><button id="prev">上一張</button><div class="dots"></div><button id="next">下一張</button></div></div>
 <div><h2>下載圖片</h2><p class="soft" id="size"></p>
+<fieldset id="os"><legend>輸出畫素</legend><label><input type="radio" name="o" id="oraw" value="raw" checked><span>原始畫素</span></label><label><input type="radio" name="o" id="oig" value="ig"><span>IG 尺寸（寬 1080）</span></label></fieldset>
+<label class="ck" id="ck"><input type="checkbox" id="sharp" checked>加強銳利度（抵銷 IG 壓縮的模糊）</label>
 <div class="dl" id="dl"></div>
 <p id="msg" class="soft" role="status">也可以在預覽圖上長按（電腦按右鍵）儲存。</p>
-<ol><li>全部存好後，在 IG 新增貼文並選取多張。</li><li>依照檔名的編號順序點選。</li><li>看到裁切畫面時，選「原始比例」，不要再縮放。</li></ol>
+<ol><li>全部存好後，在 IG 新增貼文並選取多張。</li><li>依照檔名的編號順序點選。</li><li>看到裁切畫面時，選「原始比例」，不要再縮放。</li><li>在 IG 設定的「媒體品質」開啟「以最高畫質上傳」。</li><li>照片請用相機原始檔，LINE 傳過的通常已被壓縮。</li></ol>
 <p class="soft" style="margin-top:20px">照片只在你的瀏覽器裡處理，不會上傳。</p></div></section>
 <script>{
 const $=i=>document.getElementById(i),cv=$('stage'),g=cv.getContext('2d');
-let W=3240,N=3,imgs=[],dots=[],dl=null,src,iw,ih,sample=true,z=1,cx=.5,cy=.5,H=1350,F={},blobs=[],timer,name='ig';
+let W=3240,N=3,imgs=[],dots=[],dl=null,src,iw,ih,sample=true,z=1,cx=.5,cy=.5,job=0,H=1350,F={},blobs=[],timer,name='ig';
 // 範例風景，讓工具一打開就能試
 function demo(){const c=document.createElement('canvas');c.width=3240;c.height=2160;const x=c.getContext('2d');
  let s=x.createLinearGradient(0,0,0,1500);s.addColorStop(0,'#3d8ea6');s.addColorStop(1,'#ffd9a8');x.fillStyle=s;x.fillRect(0,0,3240,2160);
@@ -81,12 +86,46 @@ function draw(){const s=clamp(),d=Math.min(devicePixelRatio||1,2),cw=cv.clientWi
  for(let i=0;i<N;i++){const x=L+fw*(i+.5)/N;g.fillStyle='#ff7a59';g.beginPath();g.arc(x,T+fh,13,0,7);g.fill();g.fillStyle='#231007';g.fillText(i+1,x,T+fh+1)}
  document.querySelectorAll('#ns small').forEach((e,i)=>{const t=1080*(i+2)/H,q=iw/ih;e.textContent=Math.round(Math.min(t/q,q/t)*100)+'%'});
  const used=Math.round(W*H/(s*s)/(iw*ih)*100);
- $('note').textContent=(sample?'目前是範例風景，請選你的照片。':'')+`拖曳照片調整位置，框內會保留原圖的 ${used}%。`+(s>1.6?'照片像素偏少，切出來可能會糊，建議換更大的原圖。':'');
- blobs=[];clearTimeout(timer);timer=setTimeout(cut,180)}
-function cut(){clearTimeout(timer);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),s=clamp();x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,W,H);
- x.drawImage(src,W/2-cx*iw*s,H/2-cy*ih*s,iw*s,ih*s);const out=[];
- for(let i=0;i<N;i++){const p=document.createElement('canvas');p.width=1080;p.height=H;p.getContext('2d').drawImage(c,-1080*i,0);const t=atob(p.toDataURL('image/jpeg',.95).split(',')[1]);out.push(new Blob([Uint8Array.from(t,c=>c.charCodeAt(0))],{type:'image/jpeg'}))}
- blobs=out;imgs.forEach((e,i)=>{if(e.src)URL.revokeObjectURL(e.src);e.src=URL.createObjectURL(out[i])});$('size').textContent=`每張 1080 × ${H} 像素，JPG`}
+ $('note').textContent=(sample?'目前是範例風景，請選你的照片。':'')+`拖曳照片調整位置，框內會保留原圖的 ${used}%。`+(sample?'':`每張用到原圖 ${Math.round(1080/s)} × ${Math.round(H/s)} 像素，`+(s<=1?'畫質足夠。':'低於 IG 需要的 1080，會變糊。請少放大一點，或換成相機原始檔。'));
+ blobs=[];job++;busy(true);clearTimeout(timer);timer=setTimeout(cut,120)}
+function show(set){imgs.forEach((e,i)=>{if(e.src)URL.revokeObjectURL(e.src);e.src=URL.createObjectURL(set[i])})}
+function busy(on){document.querySelectorAll('#dl button').forEach(b=>b.disabled=on);if(on)$('size').textContent='正在產生高畫質圖片…'}
+// 拖曳時先給快速預覽，停手後再用原圖像素精算
+function cut(){const s=clamp(),out=[];
+ for(let i=0;i<N;i++){const p=document.createElement('canvas');p.width=540;p.height=H/2;const x=p.getContext('2d');x.scale(.5,.5);x.imageSmoothingQuality='high';x.drawImage(src,W/2-cx*iw*s-1080*i,H/2-cy*ih*s,iw*s,ih*s);
+ const t=atob(p.toDataURL('image/jpeg',.8).split(',')[1]);out.push(new Blob([Uint8Array.from(t,c=>c.charCodeAt(0))],{type:'image/jpeg'}))}
+ show(out);timer=setTimeout(fine,350)}
+// Lanczos-3：每個輸出像素要用到哪些原圖像素、各佔多少
+function taps(n,from,s,off,max){const f=Math.max(1,1/s),R=3*f,o=[];for(let i=0;i<n;i++){const c=(i+from+.5-off)/s,lo=Math.ceil(c-R-.5),hi=Math.floor(c+R-.5),w=[];let t=0;
+ for(let j=lo;j<=hi;j++){const d=(j+.5-c)/f,p=Math.PI*d,v=Math.abs(d)<1e-6?1:Math.abs(d)<3?3*Math.sin(p)*Math.sin(p/3)/(p*p):0;w.push(v);t+=v}
+ o.push({lo,w:Float32Array.from(w,v=>v/t)})}return o}
+const rest=()=>new Promise(r=>setTimeout(r));
+async function slice(i,s,sharp,ok){const M=2,w=1080+2*M,h=H+2*M,X=taps(w,1080*i-M,s,W/2-cx*iw*s),Y=taps(h,-M,s,H/2-cy*ih*s);
+ const lim=(v,m)=>v<0?0:v>=m?m-1:v,x0=lim(X[0].lo,iw),x1=lim(X[w-1].lo+X[w-1].w.length-1,iw)+1,y0=lim(Y[0].lo,ih),y1=lim(Y[h-1].lo+Y[h-1].w.length-1,ih)+1,sw=x1-x0;
+ const acc=new Float32Array(w*h*3),rows=Array.from({length:y1-y0},()=>[]);
+ Y.forEach((t,y)=>t.w.forEach((v,k)=>rows[lim(t.lo+k,ih)-y0].push([y,v])));
+ const B=256,c=document.createElement('canvas');c.width=sw;c.height=B;const g=c.getContext('2d',{willReadFrequently:true}),line=new Float32Array(w*3);
+ for(let b=y0;b<y1;b+=B){const bh=Math.min(B,y1-b);g.fillStyle='#fff';g.fillRect(0,0,sw,B);g.drawImage(src,x0,b,sw,bh,0,0,sw,bh);const d=g.getImageData(0,0,sw,bh).data;
+  for(let y=0;y<bh;y++){const base=y*sw*4;
+   for(let x=0;x<w;x++){const t=X[x],q=t.w;let R=0,G=0,L=0;for(let k=0;k<q.length;k++){const p=base+(lim(t.lo+k,iw)-x0)*4,v=q[k];R+=d[p]*v;G+=d[p+1]*v;L+=d[p+2]*v}line[x*3]=R;line[x*3+1]=G;line[x*3+2]=L}
+   for(const[oy,v]of rows[b-y0+y]){let o=oy*w*3;for(let k=0;k<line.length;k++)acc[o++]+=line[k]*v}}
+  await rest();if(!ok())return}
+ // 輕微銳化，只動明暗不動顏色，抵銷 IG 壓縮造成的變軟
+ const lum=new Float32Array(w*h);for(let p=0;p<w*h;p++)lum[p]=.299*Math.min(255,Math.max(0,acc[p*3]))+.587*Math.min(255,Math.max(0,acc[p*3+1]))+.114*Math.min(255,Math.max(0,acc[p*3+2]));
+ const p=document.createElement('canvas');p.width=1080;p.height=H;const pg=p.getContext('2d'),im=pg.createImageData(1080,H),D=im.data;
+ for(let y=0,o=0;y<H;y++)for(let x=0;x<1080;x++,o+=4){const q=(y+M)*w+x+M;let e=0;
+  if(sharp){const l=lum,bl=(l[q]*4+(l[q-1]+l[q+1]+l[q-w]+l[q+w])*2+l[q-w-1]+l[q-w+1]+l[q+w-1]+l[q+w+1])/16;e=l[q]-bl;e=Math.max(-14,Math.min(14,Math.abs(e)<1?0:e*.55))}
+  D[o]=acc[q*3]+e+.5|0;D[o+1]=acc[q*3+1]+e+.5|0;D[o+2]=acc[q*3+2]+e+.5|0;D[o+3]=255}
+ pg.putImageData(im,0,0);const t=atob(p.toDataURL('image/jpeg',1).split(',')[1]);return new Blob([Uint8Array.from(t,c=>c.charCodeAt(0))],{type:'image/jpeg'})}
+// 原始畫素：照原圖一格一格剪下來，不縮放。寬取 12 的倍數，比例才會剛好
+function grid(s){const w=Math.max(12,Math.floor(1080/s/12+1e-6)*12),h=w*H/1080,at=(c,n,t)=>Math.min(n-t,Math.max(0,Math.round(c*n-t/2)));return{w,h,x:at(cx,iw,w*N),y:at(cy,ih,h)}}
+function raw(i,s){const{w,h,x,y}=grid(s),p=document.createElement('canvas');p.width=w;p.height=h;const g=p.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(src,x+w*i,y,w,h,0,0,w,h);
+ const u=p.toDataURL('image/jpeg',1).split(',')[1];p.width=p.height=0;if(!u)throw 0;const t=atob(u),a=new Uint8Array(t.length);for(let k=0;k<a.length;k++)a[k]=t.charCodeAt(k);return new Blob([a],{type:'image/jpeg'})}
+const isRaw=()=>$('oraw').checked;
+async function fine(){const me=++job,ok=()=>me===job,s=clamp(),sharp=$('sharp').checked,out=[];
+ try{for(let i=0;i<N;i++){if(isRaw())await rest();if(!ok())return;const b=isRaw()?raw(i,s):await slice(i,s,sharp,ok);if(!ok())return;out.push(b)}}
+ catch{if(ok())$('size').textContent=isRaw()?'原圖太大，這台裝置處理不了。請多切幾張、改選「IG 尺寸」，或用電腦處理。':'這張照片太大，這台裝置處理不了，請換電腦試試。';return}
+ blobs=out;show(out);busy(false);$('size').textContent=`${isRaw()?'原始畫素':'高畫質'}完成：每張 ${isRaw()?grid(s).w+' × '+grid(s).h:'1080 × '+H} 像素，共 ${(out.reduce((a,b)=>a+b.size,0)/1048576).toFixed(1)} MB`}
 function use(o,w,h){src=o;iw=w;ih=h;z=1;cx=cy=.5;$('zoom').value=1;draw()}
 function load(f){if(!f)return;const u=URL.createObjectURL(f),e=new Image();e.onload=()=>{sample=false;name=f.name.replace(/\.[^.]*$/,'').replace(/[^\p{L}\p{N}_-]+/gu,'_')||'ig';use(e,e.naturalWidth,e.naturalHeight)};e.onerror=()=>{URL.revokeObjectURL(u);$('note').textContent='這張照片打不開，請先轉成 JPG 或 PNG 再試一次。'};e.src=u}
 $('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
@@ -94,10 +133,12 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e
 function ratio(){N=+document.querySelector('[name=n]:checked').value;W=1080*N;
  if(imgs.length!==N){imgs.forEach(e=>URL.revokeObjectURL(e.src));const A=[...Array(N).keys()];$('car').innerHTML=A.map(i=>`<img alt="第 ${i+1} 張">`).join('');document.querySelector('.dots').innerHTML='<i></i>'.repeat(N);
  $('dl').innerHTML=`<button class="main" data-i="all">全部下載（${N} 張）</button>`+A.map(i=>`<button data-i="${i}">第 ${i+1} 張</button>`).join('');
- $('dl').hidden=!dl;imgs=[...$('car').children];dots=[...document.querySelectorAll('.dots i')];$('car').scrollLeft=0;$('car').onscroll()}
+ $('dl').hidden=!dl;busy(true);imgs=[...$('car').children];dots=[...document.querySelectorAll('.dots i')];$('car').scrollLeft=0;$('car').onscroll()}
  const v=document.querySelector('[name=r]:checked').value,[a,b]=v.split(':');H=1080*b/a;draw();try{localStorage.igRatio=v;localStorage.igCount=N}catch{}}
 $('ns').insertAdjacentHTML('beforeend',[2,3,4,5,6].map(n=>`<label><input type="radio" name="n" id="n${n}" value="${n}" ${n===3?'checked':''}><span>${n} 張<small></small></span></label>`).join(''));
 document.querySelectorAll('[name=r],[name=n]').forEach(e=>e.onchange=ratio);
+$('sharp').onchange=draw;
+document.querySelectorAll('[name=o]').forEach(e=>e.onchange=()=>{$('ck').hidden=isRaw();draw();try{localStorage.igOut=isRaw()?'raw':'ig'}catch{}});
 $('zoom').oninput=e=>{z=+e.target.value;draw()};
 const setZ=v=>{z=Math.min(4,Math.max(1,v));$('zoom').value=z;draw()},move=(dx,dy)=>{cx-=dx/(iw*F.s*F.k);cy-=dy/(ih*F.s*F.k);draw()};
 const P=new Map(),gap=()=>{const[a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
@@ -109,14 +150,15 @@ cv.onkeydown=e=>{const m={ArrowLeft:[10,0],ArrowRight:[-10,0],ArrowUp:[0,10],Arr
 const car=$('car'),at=()=>Math.round(car.scrollLeft/car.clientWidth),go=n=>car.scrollTo({left:(at()+n)*car.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 car.onscroll=()=>{const i=at();$('count').textContent=i+1+'/'+N;dots.forEach((d,j)=>d.classList.toggle('on',i===j))};
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);car.onkeydown=e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();go(n)}};
-$('dl').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b||!dl)return;if(!blobs.length)cut();const set=blobs,v=b.dataset.i,L=v==='all'?set.map((_,i)=>i):[+v];let ok=0;
+$('dl').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b||!dl)return;if(!blobs.length)return;const set=blobs,v=b.dataset.i,L=v==='all'?set.map((_,i)=>i):[+v];let ok=0;
  // 手機用系統分享選單，可以一次存進相簿；其他裝置用一般下載
  const files=L.map(i=>new File([set[i]],`${name}_${i+1}.jpg`,{type:'image/jpeg'}));
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files})){try{await navigator.share({files});$('msg').textContent='完成。若選了「儲存影像」，圖片會在相簿裡。';return}catch(e){if(e.name==='AbortError'){$('msg').textContent='已取消。';return}}}
  try{for(const i of L){$('msg').textContent=`正在下載第 ${i+1} 張`;await dl.save({filename:`${name}_${i+1}.jpg`,data:set[i]});ok++}$('msg').textContent=`${ok} 張已送出下載。`}
  catch{$('msg').textContent=`有 ${L.length-ok} 張沒有下載成功。可以按單張按鈕再試，或在預覽圖上長按（電腦按右鍵）儲存。`}};
 dl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);await new Promise(r=>setTimeout(r,300))}};
-try{const e=[...document.querySelectorAll('[name=r]')].find(e=>e.value===localStorage.igRatio);if(e)e.checked=true;const n=$('n'+localStorage.igCount);if(n)n.checked=true}catch{}
+try{const e=[...document.querySelectorAll('[name=r]')].find(e=>e.value===localStorage.igRatio);if(e)e.checked=true;const n=$('n'+localStorage.igCount);if(n)n.checked=true;if(localStorage.igOut==='ig')$('oig').checked=true}catch{}
+$('ck').hidden=isRaw();
 const d=demo();src=d;iw=d.width;ih=d.height;ratio();
 let last=0;const ro=new ResizeObserver(()=>{if(cv.clientWidth!==last){last=cv.clientWidth;draw()}});ro.observe(cv);
 }</script></body></html>
