@@ -3,6 +3,10 @@
 <title>IG 連圖切割器</title>
 <meta name="description" content="一張照片切成好幾張，發 IG 輪播往右滑就接成一整幅">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="IG 連圖">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f3,#111112);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#18181a,#f3f3f2);--soft:light-dark(#5c5c61,#a9a9ae);--line:light-dark(#8a8a90,#6d6d73);--hair:light-dark(#dededc,#2f2f32);--stage:#1b1b1d;--hot:#ff6b47;--hotink:#210b04}
@@ -11,7 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 .w{max-width:1120px;margin:auto;padding-inline:max(4vw,16px)}
 svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-header.w{padding-block:28px 24px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+header.w{padding-block:calc(28px + env(safe-area-inset-top,0px)) 24px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
 h1{font-size:40px;line-height:1.2;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}
 h2{font-size:20px;line-height:1.3;font-weight:700;margin:0}
 p{margin:0}.soft{color:var(--soft)}
