@@ -2,70 +2,84 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>IG 連圖切割器</title>
 <meta name="description" content="一張照片切成好幾張，發 IG 輪播往右滑就接成一整幅">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;800&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f20);--ink:light-dark(#102425,#eef6f4);--soft:light-dark(#4b6162,#a9c0be);--line:light-dark(#b9c9c8,#3a5556);--stage:#0f4244;--hot:#ff7a59}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f3,#111112);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#18181a,#f3f3f2);--soft:light-dark(#5c5c61,#a9a9ae);--line:light-dark(#8a8a90,#6d6d73);--hair:light-dark(#dededc,#2f2f32);--stage:#1b1b1d;--hot:#ff6b47;--hotink:#210b04}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
-.w{max-width:1080px;margin:auto;padding:0 max(4vw,16px)}
-header.w{padding-block:28px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
-h1{font-size:clamp(32px,6vw,46px);line-height:1.1;font-weight:800;margin:0}
-h2{font-size:24px;line-height:1.25;margin:0 0 6px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.w{max-width:1120px;margin:auto;padding-inline:max(4vw,16px)}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header.w{padding-block:28px 24px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+h1{font-size:40px;line-height:1.2;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}
+h2{font-size:20px;line-height:1.3;font-weight:700;margin:0}
 p{margin:0}.soft{color:var(--soft)}
-button,.pick{font-family:inherit;font-size:16px;font-weight:500;line-height:1.3;min-height:48px;padding:12px 20px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.pick,.main{background:var(--hot);border-color:var(--hot);color:#231007}
-:focus-visible,.pick:focus-within{outline:3px solid light-dark(#0f4244,#fff);outline-offset:2px}
+button,.pick{font:500 16px/1.3 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:48px;padding:10px 18px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:background-color .15s linear,transform .1s ease-out}
+button:active,.pick:active{transform:scale(.97)}
+.pick,.main{background:var(--hot);border-color:var(--hot);color:var(--hotink);font-weight:700}
+body.sample .main{background:transparent;border-color:var(--line);color:inherit;font-weight:500}
+.pick.alt{background:transparent;border-color:var(--line);color:inherit;font-weight:500}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible,.pick:focus-within{outline:3px solid light-dark(#18181a,#fff);outline-offset:2px}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
-#band{background:var(--stage);color:#fff}
-#band :focus-visible{outline-color:#fff}
-#stage{display:block;width:100%;touch-action:none;cursor:grab}#stage:active{cursor:grabbing}
-.bar{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;padding-block:4px 22px}
-fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
-legend{padding:0;margin-bottom:4px}
-fieldset label{position:relative;cursor:pointer}
-fieldset input{position:absolute;opacity:0}
-fieldset span{display:flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid #6d9493;border-radius:8px}
-#ns span{flex-direction:column;justify-content:center;line-height:1.25;padding:6px 13px}#ns small{font-size:13px}
-fieldset input:checked+span{background:#fff;color:#0f4244;border-color:#fff;font-weight:500}
-fieldset input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
-.zoom{flex:1 1 220px}.zoom input{display:block;width:100%;height:44px;accent-color:var(--hot)}
-#note{padding-bottom:22px}
-.w.out{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:36px;padding-block:36px 56px;align-items:start}
-.phone{border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.phone>div:first-child{padding:12px 14px;display:flex;justify-content:space-between}
-#car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-#car::-webkit-scrollbar{display:none}
+#band{background:var(--stage);color:#f3f3f2}#band :focus-visible{outline-color:#fff}
+#stage{display:block;width:100%;touch-action:none;cursor:grab}#stage:active{cursor:grabbing}#stage:focus-visible{outline-offset:-4px}
+.bar{display:grid;grid-template-columns:auto auto minmax(200px,1fr);gap:24px 32px;padding-block:24px 16px;border-top:1px solid #38383b}
+fieldset{border:0;padding:0;margin:0}
+legend,.lab{display:flex;justify-content:space-between;align-items:center;padding:0;margin-bottom:8px;font-size:13px;line-height:24px;color:#b9b9be}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#2c2c2f}
+.seg label{position:relative;flex:1;cursor:pointer}.seg input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.seg span{display:flex;gap:8px;align-items:center;justify-content:center;min-height:48px;padding:4px 14px;border-radius:8px;white-space:nowrap;transition:background-color .15s linear}
+.seg input:checked+span{background:#f3f3f2;color:#18181a;font-weight:700}
+.seg input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.seg i{border:2px solid currentColor;border-radius:2px}
+#ns span{flex-direction:column;gap:0;line-height:1.3;padding:4px 11px}#ns small{font-size:13px;font-weight:400}
+.zoom input{display:block;width:100%;height:48px;margin:4px 0;accent-color:var(--hot);cursor:pointer}
+#reset{min-height:24px;padding:0 8px;border:0;font-size:13px;text-decoration:underline;color:inherit;position:relative}#reset::after{content:"";position:absolute;inset:-10px -8px}
+#note{padding-bottom:28px;color:#d6d6d9}#note b{font-weight:700;color:#fff}#note .bad{color:#ffb39e}
+.w.out{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:32px 40px;padding-block:48px 64px;align-items:start}
+.phone{background:var(--card);border:1px solid var(--hair);border-radius:16px;overflow:hidden}
+.phone>div:first-child{padding:12px 16px;display:flex;justify-content:space-between;align-items:center}#count{font-variant-numeric:tabular-nums}
+#car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#car::-webkit-scrollbar{display:none}#car:focus-visible{outline-offset:-4px}
 #car img{flex:0 0 100%;width:100%;display:block;scroll-snap-align:start;background:var(--stage)}
-.nav{display:flex;justify-content:space-between;align-items:center;padding:8px}
-.dots{display:flex;gap:7px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--hot)}
-#os{margin-top:14px}#os span{border-color:var(--line)}#os input:checked+span{background:var(--stage);color:#fff;border-color:var(--stage)}#os input:focus-visible+span{outline-color:var(--hot)}
-.ck{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;cursor:pointer}.ck input{width:22px;height:22px;flex:none;accent-color:var(--hot)}
-button:disabled{opacity:.45;cursor:wait}
-.dl{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
-ol{padding-left:1.3em;margin:20px 0 0}li{margin:5px 0}
-@media(max-width:700px){.w.out{grid-template-columns:minmax(0,1fr)}}
-</style></head><body>
+.nav{display:flex;justify-content:space-between;align-items:center;padding:8px}.nav button{width:48px;padding:0;border:0}
+.dots{display:flex;gap:7px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line);opacity:.5}.dots i.on{background:var(--hot);opacity:1}
+.save{display:grid;gap:24px}#size{min-height:26px}
+.save legend{color:var(--soft)}.save .seg{background:light-dark(#e4e4e2,#2c2c2f)}.save .seg input:checked+span{background:light-dark(#18181a,#f3f3f2);color:light-dark(#fff,#18181a)}.save .seg input:focus-visible+span{outline-color:var(--ink)}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.ck input{width:22px;height:22px;flex:none;accent-color:var(--hot)}
+.dl{display:flex;flex-wrap:wrap;gap:8px}.dl .main{flex:1 0 100%;min-height:54px}.dl button:not(.main){flex:1 0 auto}
+.tips{border-top:1px solid var(--hair);padding-top:24px}ol{padding-left:1.3em;margin:8px 0 14px;max-width:34em}li{margin:6px 0}
+@media(hover:hover){button:hover:enabled,body.sample .main:hover:enabled,.pick.alt:hover{background:light-dark(#0000000d,#ffffff14)}.pick:not(.alt):hover,body:not(.sample) .main:hover:enabled{background:#ff8161}
+.seg input:not(:checked):hover+span{background:#3a3a3e}.save .seg input:not(:checked):hover+span{background:light-dark(#d6d6d4,#3a3a3e)}#band button:hover:enabled{background:#3a3a3e}}
+#prog{height:3px;margin-top:10px;border-radius:2px;background:var(--hair);overflow:hidden;opacity:0;transition:opacity .15s linear}#prog.on{opacity:1}#prog i{display:block;height:100%;background:var(--hot);transform:scaleX(0);transform-origin:left;transition:transform .2s ease-out}
+.ok svg{animation:pop .2s cubic-bezier(.16,1,.3,1)}@keyframes pop{from{transform:scale(.5);opacity:0}}
+#dock{display:none}
+@media(max-width:860px){.bar{grid-template-columns:auto minmax(0,1fr)}.zoom{grid-column:1/-1}}
+@media(max-width:700px){.bar{grid-template-columns:minmax(0,1fr)}.w.out{grid-template-columns:minmax(0,1fr)}
+#dock{display:block;position:fixed;inset:auto 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--hair);transform:translateY(100%);visibility:hidden;transition:transform .2s cubic-bezier(.7,0,.84,0),visibility 0s .2s}#dock.on{transform:none;visibility:visible;transition:transform .25s cubic-bezier(.16,1,.3,1),visibility 0s}#dock button{width:100%}body.docked{padding-bottom:76px}}
+@media(max-width:520px){.pick{width:100%}#ns span{padding-inline:4px}.seg span{padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body class="sample">
 <header class="w"><div><h1>IG 連圖切割器</h1><p class="soft">一張照片切成好幾張，往右滑就接成一整幅</p></div>
-<label class="pick">選擇照片<input type="file" id="file" accept="image/*"></label></header>
-<section id="band"><canvas id="stage" tabindex="0" role="img" aria-label="裁切範圍，可拖曳移動照片，也可用方向鍵移動"></canvas>
-<div class="w"><div class="bar"><fieldset><legend>模式（每一張的比例）</legend>
-<label><input type="radio" name="r" id="r45" value="4:5" checked><span>4:5 直式</span></label><label><input type="radio" name="r" id="r32" value="3:2"><span>3:2 橫式</span></label></fieldset>
-<fieldset id="ns"><legend>切成幾張（下方是保留原圖的比例）</legend></fieldset>
-<label class="zoom">放大<input type="range" id="zoom" min="1" max="4" step="0.01" value="1"></label></div>
+<label class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg><span id="pick">選擇照片</span><input type="file" id="file" accept="image/*"></label></header>
+<main><section id="band" aria-label="裁切"><canvas id="stage" tabindex="0" role="img" aria-label="裁切範圍，可拖曳移動照片，也可用方向鍵移動"></canvas>
+<div class="w"><div class="bar"><fieldset><legend>每張比例</legend><div class="seg">
+<label><input type="radio" name="r" id="r45" value="4:5" checked><span><i style="width:14px;height:18px"></i>4:5 直式</span></label><label><input type="radio" name="r" id="r32" value="3:2"><span><i style="width:20px;height:14px"></i>3:2 橫式</span></label></div></fieldset>
+<fieldset><legend>張數與保留範圍</legend><div class="seg" id="ns"></div></fieldset>
+<div class="zoom"><div class="lab"><label for="zoom">放大 <output id="zv">1.0</output> 倍</label><button id="reset" type="button">重設</button></div><input type="range" id="zoom" min="1" max="4" step="0.01" value="1"></div></div>
 <p id="note" role="status"></p></div></section>
-<section class="w out"><div class="phone"><div><span>滑動預覽</span><span id="count">1/3</span></div>
-<div id="car" tabindex="0" aria-label="連圖預覽，可左右滑動"></div>
-<div class="nav"><button id="prev">上一張</button><div class="dots"></div><button id="next">下一張</button></div></div>
-<div><h2>下載圖片</h2><p class="soft" id="size"></p>
-<fieldset id="os"><legend>輸出畫素</legend><label><input type="radio" name="o" id="oraw" value="raw" checked><span>原始畫素</span></label><label><input type="radio" name="o" id="oig" value="ig"><span>IG 尺寸（寬 1080）</span></label></fieldset>
+<section class="w out" aria-label="預覽與儲存"><div class="phone"><div><h2>滑動預覽</h2><span id="count">1/3</span></div>
+<div id="car" tabindex="0" role="group" aria-label="連圖預覽，可左右滑動"></div>
+<div class="nav"><button id="prev" aria-label="上一張"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><div class="dots" aria-hidden="true"></div><button id="next" aria-label="下一張"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
+<div class="save"><div><h2>儲存圖片</h2><p class="soft" id="size" role="status"></p><div id="prog" aria-hidden="true"><i></i></div></div>
+<fieldset><legend>輸出畫素</legend><div class="seg"><label><input type="radio" name="o" id="oraw" value="raw" checked><span>原始畫素</span></label><label><input type="radio" name="o" id="oig" value="ig"><span>IG 尺寸 1080</span></label></div></fieldset>
 <label class="ck" id="ck"><input type="checkbox" id="sharp" checked>加強銳利度（抵銷 IG 壓縮的模糊）</label>
 <div class="dl" id="dl"></div>
 <p id="msg" class="soft" role="status">也可以在預覽圖上長按（電腦按右鍵）儲存。</p>
-<ol><li>全部存好後，在 IG 新增貼文並選取多張。</li><li>依照檔名的編號順序點選。</li><li>看到裁切畫面時，選「原始比例」，不要再縮放。</li><li>在 IG 設定的「媒體品質」開啟「以最高畫質上傳」。</li><li>照片請用相機原始檔，LINE 傳過的通常已被壓縮。</li></ol>
-<p class="soft" style="margin-top:20px">照片只在你的瀏覽器裡處理，不會上傳。</p></div></section>
+<div class="tips"><h2>發到 IG 時</h2><ol><li>新增貼文並選取多張，依檔名編號順序點選。</li><li>看到裁切畫面時，選「原始比例」，不要再縮放。</li><li>在 IG 設定的「媒體品質」開啟「以最高畫質上傳」。</li><li>照片請用相機原始檔，LINE 傳過的通常已被壓縮。</li></ol>
+<p class="soft">照片只在你的瀏覽器裡處理，不會上傳。</p></div></div></section></main>
+<div id="dock"><button class="main" data-i="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span id="dt"></span></button></div>
 <script>{
 const $=i=>document.getElementById(i),cv=$('stage'),g=cv.getContext('2d');
 let W=3240,N=3,imgs=[],dots=[],dl=null,src,iw,ih,sample=true,z=1,cx=.5,cy=.5,job=0,H=1350,F={},blobs=[],timer,name='ig';
@@ -75,21 +89,25 @@ function demo(){const c=document.createElement('canvas');c.width=3240;c.height=2
  x.fillStyle='#fff3d4';x.beginPath();x.arc(2260,900,130,0,7);x.fill();
  [['#8fb0ac',1120,190,410],['#568a8a',1290,170,300],['#2b6467',1440,120,230],['#123f43',1620,90,170]].forEach(([col,y,a,l],k)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,2160);for(let i=0;i<=3240;i+=6)x.lineTo(i,y-a*Math.sin(i/l+k*1.9)-a*.5*Math.sin(i/l*2.3+k)-a*.12*Math.sin(i/l*9));x.lineTo(3240,2160);x.fill()});return c}
 function clamp(){const s=Math.max(W/iw,H/ih)*z,hx=W/2/(iw*s),hy=H/2/(ih*s);cx=Math.min(1-hx,Math.max(hx,cx));cy=Math.min(1-hy,Math.max(hy,cy));return s}
-function draw(){const s=clamp(),d=Math.min(devicePixelRatio||1,2),cw=cv.clientWidth,fw=Math.min(cw-32,980,520*W/H),fh=fw*H/W,ch=Math.round(fh+Math.max(90,Math.min(150,cw*.14)));
+function draw(){const s=clamp(),d=Math.min(devicePixelRatio||1,2),cw=cv.clientWidth,fw=Math.min($('note').clientWidth,520*W/H),fh=fw*H/W,ch=Math.round(fh+Math.max(90,Math.min(150,cw*.14)));
  cv.style.height=ch+'px';cv.width=cw*d;cv.height=ch*d;g.setTransform(d,0,0,d,0,0);
  const k=fw/W,L=(cw-fw)/2,T=(ch-fh)/2;F={k,s};
  const pic=()=>g.drawImage(src,cw/2-cx*iw*s*k,ch/2-cy*ih*s*k,iw*s*k,ih*s*k);
- g.fillStyle='#0f4244';g.fillRect(0,0,cw,ch);g.globalAlpha=.32;pic();g.globalAlpha=1;
+ g.fillStyle='#1b1b1d';g.fillRect(0,0,cw,ch);g.globalAlpha=.32;pic();g.globalAlpha=1;
  g.save();g.beginPath();g.rect(L,T,fw,fh);g.clip();pic();g.restore();
  g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(L,T,fw,fh);g.beginPath();for(let i=1;i<N;i++){g.moveTo(L+fw*i/N,T);g.lineTo(L+fw*i/N,T+fh)}g.stroke();
- g.font='500 15px "Noto Sans TC",sans-serif';g.textAlign='center';g.textBaseline='middle';
- for(let i=0;i<N;i++){const x=L+fw*(i+.5)/N;g.fillStyle='#ff7a59';g.beginPath();g.arc(x,T+fh,13,0,7);g.fill();g.fillStyle='#231007';g.fillText(i+1,x,T+fh+1)}
+ g.font='700 14px Inter,"Noto Sans TC",sans-serif';g.textAlign='center';g.textBaseline='middle';
+ for(let i=0;i<N;i++){const x=L+fw*(i+.5)/N;g.fillStyle='#ff6b47';g.beginPath();g.arc(x,T+fh,13,0,7);g.fill();g.fillStyle='#210b04';g.fillText(i+1,x,T+fh+1)}
  document.querySelectorAll('#ns small').forEach((e,i)=>{const t=1080*(i+2)/H,q=iw/ih;e.textContent=Math.round(Math.min(t/q,q/t)*100)+'%'});
  const used=Math.round(W*H/(s*s)/(iw*ih)*100);
- $('note').textContent=(sample?'目前是範例風景，請選你的照片。':'')+`拖曳照片調整位置，框內會保留原圖的 ${used}%。`+(sample?'':`每張用到原圖 ${Math.round(1080/s)} × ${Math.round(H/s)} 像素，`+(s<=1?'畫質足夠。':'低於 IG 需要的 1080，會變糊。請少放大一點，或換成相機原始檔。'));
+ $('zv').textContent=z.toFixed(1);$('reset').disabled=z===1&&Math.abs(cx-.5)<1e-6&&Math.abs(cy-.5)<1e-6;
+ $('note').innerHTML=sample?'這是範例風景，選一張你的照片開始。拖曳可以調整位置。':`保留原圖 <b>${used}%</b>，每張用到 <b>${Math.round(1080/s)} × ${Math.round(H/s)}</b> 像素，`+(s<=1?'畫質足夠。':'<span class="bad">低於 IG 需要的 1080，會變糊。請少放大一點，或換成相機原始檔。</span>');
  blobs=[];job++;busy(true);clearTimeout(timer);timer=setTimeout(cut,120)}
 function show(set){imgs.forEach((e,i)=>{if(e.src)URL.revokeObjectURL(e.src);e.src=URL.createObjectURL(set[i])})}
-function busy(on){document.querySelectorAll('#dl button').forEach(b=>b.disabled=on);if(on)$('size').textContent='正在產生高畫質圖片…'}
+const bar=v=>$('prog').firstChild.style.transform=`scaleX(${v})`;
+// 儲存成功：按鈕換成打勾 3 秒，再變回來
+let back;function label(ok){clearTimeout(back);document.querySelectorAll('[data-i=all]').forEach(b=>{b.classList.toggle('ok',!!ok);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ok?'<path d="m5 13 4 4L19 7"/>':'<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>'}</svg>${ok?'已送出儲存':`儲存全部 ${N} 張`}`});if(ok)back=setTimeout(label,3000)}
+function busy(on){document.querySelectorAll('[data-i]').forEach(b=>b.disabled=on);$('car').setAttribute('aria-busy',on);$('prog').classList.toggle('on',on);if(on){bar(0);label()}if(on)$('size').textContent='正在產生高畫質圖片…'}
 // 拖曳時先給快速預覽，停手後再用原圖像素精算
 function cut(){const s=clamp(),out=[];
  for(let i=0;i<N;i++){const p=document.createElement('canvas');p.width=540;p.height=H/2;const x=p.getContext('2d');x.scale(.5,.5);x.imageSmoothingQuality='high';x.drawImage(src,W/2-cx*iw*s-1080*i,H/2-cy*ih*s,iw*s,ih*s);
@@ -123,22 +141,30 @@ function raw(i,s){const{w,h,x,y}=grid(s),p=document.createElement('canvas');p.wi
  const u=p.toDataURL('image/jpeg',1).split(',')[1];p.width=p.height=0;if(!u)throw 0;const t=atob(u),a=new Uint8Array(t.length);for(let k=0;k<a.length;k++)a[k]=t.charCodeAt(k);return new Blob([a],{type:'image/jpeg'})}
 const isRaw=()=>$('oraw').checked;
 async function fine(){const me=++job,ok=()=>me===job,s=clamp(),sharp=$('sharp').checked,out=[];
- try{for(let i=0;i<N;i++){if(isRaw())await rest();if(!ok())return;const b=isRaw()?raw(i,s):await slice(i,s,sharp,ok);if(!ok())return;out.push(b)}}
+ try{for(let i=0;i<N;i++){if(isRaw())await rest();if(!ok())return;const b=isRaw()?raw(i,s):await slice(i,s,sharp,ok);if(!ok())return;out.push(b);bar((i+1)/N);$('size').textContent=`正在產生圖片，完成 ${i+1}／${N} 張`}}
  catch{if(ok())$('size').textContent=isRaw()?'原圖太大，這台裝置處理不了。請多切幾張、改選「IG 尺寸」，或用電腦處理。':'這張照片太大，這台裝置處理不了，請換電腦試試。';return}
  blobs=out;show(out);busy(false);$('size').textContent=`${isRaw()?'原始畫素':'高畫質'}完成：每張 ${isRaw()?grid(s).w+' × '+grid(s).h:'1080 × '+H} 像素，共 ${(out.reduce((a,b)=>a+b.size,0)/1048576).toFixed(1)} MB`}
+// 手機上，儲存按鈕不在畫面內時，底部固定一顆
+let seen=false;
+// 換上照片後第一次看到預覽時，輕推一下，暗示可以左右滑；只播一次
+let hint=false;const io2=new IntersectionObserver(e=>{if(!e.at(-1).isIntersecting||!hint||hinted)return;hinted=true;if($('car').scrollLeft||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ imgs.forEach(i=>i.animate([{transform:'none'},{transform:'translateX(-36px)',offset:.5},{transform:'none'}],{duration:500,easing:'cubic-bezier(.65,0,.35,1)'}))},{threshold:.6});let hinted=false;
+function dock(){const on=!sample&&!seen;$('dock').classList.toggle('on',on);document.body.classList.toggle('docked',!sample)}
+const io=new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;dock()});io.observe($('dl'));io2.observe($('car'));
 function use(o,w,h){src=o;iw=w;ih=h;z=1;cx=cy=.5;$('zoom').value=1;draw()}
-function load(f){if(!f)return;const u=URL.createObjectURL(f),e=new Image();e.onload=()=>{sample=false;name=f.name.replace(/\.[^.]*$/,'').replace(/[^\p{L}\p{N}_-]+/gu,'_')||'ig';use(e,e.naturalWidth,e.naturalHeight)};e.onerror=()=>{URL.revokeObjectURL(u);$('note').textContent='這張照片打不開，請先轉成 JPG 或 PNG 再試一次。'};e.src=u}
+function load(f){if(!f)return;const u=URL.createObjectURL(f),e=new Image();e.onload=()=>{sample=false;$('pick').textContent='更換照片';$('pick').parentNode.classList.add('alt');document.body.classList.remove('sample');dock();name=f.name.replace(/\.[^.]*$/,'').replace(/[^\p{L}\p{N}_-]+/gu,'_')||'ig';use(e,e.naturalWidth,e.naturalHeight);hint=true;io2.unobserve($('car'));io2.observe($('car'))};e.onerror=()=>{URL.revokeObjectURL(u);$('note').textContent='這張照片打不開，請先轉成 JPG 或 PNG 再試一次。'};e.src=u}
 $('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0])});
 function ratio(){N=+document.querySelector('[name=n]:checked').value;W=1080*N;
  if(imgs.length!==N){imgs.forEach(e=>URL.revokeObjectURL(e.src));const A=[...Array(N).keys()];$('car').innerHTML=A.map(i=>`<img alt="第 ${i+1} 張">`).join('');document.querySelector('.dots').innerHTML='<i></i>'.repeat(N);
- $('dl').innerHTML=`<button class="main" data-i="all">全部下載（${N} 張）</button>`+A.map(i=>`<button data-i="${i}">第 ${i+1} 張</button>`).join('');
+ $('dl').innerHTML=`<button class="main" data-i="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>儲存全部 ${N} 張</button>`+A.map(i=>`<button data-i="${i}">第 ${i+1} 張</button>`).join('');
  $('dl').hidden=!dl;busy(true);imgs=[...$('car').children];dots=[...document.querySelectorAll('.dots i')];$('car').scrollLeft=0;$('car').onscroll()}
  const v=document.querySelector('[name=r]:checked').value,[a,b]=v.split(':');H=1080*b/a;draw();try{localStorage.igRatio=v;localStorage.igCount=N}catch{}}
 $('ns').insertAdjacentHTML('beforeend',[2,3,4,5,6].map(n=>`<label><input type="radio" name="n" id="n${n}" value="${n}" ${n===3?'checked':''}><span>${n} 張<small></small></span></label>`).join(''));
 document.querySelectorAll('[name=r],[name=n]').forEach(e=>e.onchange=ratio);
 $('sharp').onchange=draw;
 document.querySelectorAll('[name=o]').forEach(e=>e.onchange=()=>{$('ck').hidden=isRaw();draw();try{localStorage.igOut=isRaw()?'raw':'ig'}catch{}});
+$('reset').onclick=()=>{cx=cy=.5;setZ(1)};
 $('zoom').oninput=e=>{z=+e.target.value;draw()};
 const setZ=v=>{z=Math.min(4,Math.max(1,v));$('zoom').value=z;draw()},move=(dx,dy)=>{cx-=dx/(iw*F.s*F.k);cy-=dy/(ih*F.s*F.k);draw()};
 const P=new Map(),gap=()=>{const[a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
@@ -150,11 +176,11 @@ cv.onkeydown=e=>{const m={ArrowLeft:[10,0],ArrowRight:[-10,0],ArrowUp:[0,10],Arr
 const car=$('car'),at=()=>Math.round(car.scrollLeft/car.clientWidth),go=n=>car.scrollTo({left:(at()+n)*car.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 car.onscroll=()=>{const i=at();$('count').textContent=i+1+'/'+N;dots.forEach((d,j)=>d.classList.toggle('on',i===j))};
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);car.onkeydown=e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();go(n)}};
-$('dl').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b||!dl)return;if(!blobs.length)return;const set=blobs,v=b.dataset.i,L=v==='all'?set.map((_,i)=>i):[+v];let ok=0;
+document.onclick=async e=>{const b=e.target.closest('[data-i]');if(!b||!dl)return;if(!blobs.length)return;const set=blobs,v=b.dataset.i,L=v==='all'?set.map((_,i)=>i):[+v];let ok=0;
  // 手機用系統分享選單，可以一次存進相簿；其他裝置用一般下載
  const files=L.map(i=>new File([set[i]],`${name}_${i+1}.jpg`,{type:'image/jpeg'}));
- if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files})){try{await navigator.share({files});$('msg').textContent='完成。若選了「儲存影像」，圖片會在相簿裡。';return}catch(e){if(e.name==='AbortError'){$('msg').textContent='已取消。';return}}}
- try{for(const i of L){$('msg').textContent=`正在下載第 ${i+1} 張`;await dl.save({filename:`${name}_${i+1}.jpg`,data:set[i]});ok++}$('msg').textContent=`${ok} 張已送出下載。`}
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files})){try{await navigator.share({files});$('msg').textContent='完成。若選了「儲存影像」，圖片會在相簿裡。';if(v==='all')label(1);return}catch(e){if(e.name==='AbortError'){$('msg').textContent='已取消。';return}}}
+ try{for(const i of L){$('msg').textContent=`正在下載第 ${i+1} 張`;await dl.save({filename:`${name}_${i+1}.jpg`,data:set[i]});ok++}$('msg').textContent=`${ok} 張已送出下載。`;if(v==='all')label(1)}
  catch{$('msg').textContent=`有 ${L.length-ok} 張沒有下載成功。可以按單張按鈕再試，或在預覽圖上長按（電腦按右鍵）儲存。`}};
 dl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);await new Promise(r=>setTimeout(r,300))}};
 try{const e=[...document.querySelectorAll('[name=r]')].find(e=>e.value===localStorage.igRatio);if(e)e.checked=true;const n=$('n'+localStorage.igCount);if(n)n.checked=true;if(localStorage.igOut==='ig')$('oig').checked=true}catch{}
